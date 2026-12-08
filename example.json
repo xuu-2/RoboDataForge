@@ -1,0 +1,26 @@
+{
+  "mapping": {
+    "timestamp": "/timestamps",
+    "timestamp_unit": "s",
+    "state": "/observations/qpos",
+    "action": "/action",
+    "cameras": {"front": "/observations/images/front"},
+    "protected": null,
+    "aligned": true,
+    "action_semantics": "absolute_joint_position",
+    "state_names": ["joint_0", "joint_1", "gripper"],
+    "action_names": ["joint_0", "joint_1", "gripper"],
+    "task": "Pick up the object",
+    "robot_type": "replace_with_actual_robot"
+  },
+  "operators": [
+    {"name": "finite"},
+    {"name": "time_gap", "max_gap_s": 0.1},
+    {"name": "jump", "field": "state", "max_rate": [2.0, 2.0, 5.0]},
+    {"name": "jump", "field": "action", "max_rate": [3.0, 3.0, 10.0]},
+    {"name": "idle", "state_rate": [0.005, 0.005, 0.01], "action_rate": [0.005, 0.005, 0.01], "min_duration_s": 1.0, "trim_edges": false, "padding_s": 0.2},
+    {"name": "jitter", "field": "action", "columns": [0, 1], "window": 9, "polyorder": 2, "residual_threshold": [0.02, 0.02]}
+  ],
+  "min_segment_frames": 10,
+  "export": {"fps": 30, "timestamp_tolerance_s": 0.002}
+}

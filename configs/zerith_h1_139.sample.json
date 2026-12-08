@@ -1,0 +1,271 @@
+{
+  "profile": "zerith_h1_sdk_1.3.9_21d_without_base",
+  "threshold_status": "experimental_not_calibrated",
+  "mapping": {
+    "timestamp": "/timestamp/t",
+    "timestamp_unit": "ms",
+    "state": [
+      "/observation/state/arm/position",
+      "/observation/state/effector/position",
+      "/observation/state/waist/position",
+      "/observation/state/head/position"
+    ],
+    "action": [
+      "/action/arm/position",
+      "/action/effector/position",
+      "/action/waist/position",
+      "/action/head/position"
+    ],
+    "state_names": [
+      "arm_0",
+      "arm_1",
+      "arm_2",
+      "arm_3",
+      "arm_4",
+      "arm_5",
+      "arm_6",
+      "arm_7",
+      "arm_8",
+      "arm_9",
+      "arm_10",
+      "arm_11",
+      "arm_12",
+      "arm_13",
+      "effector_0",
+      "effector_1",
+      "waist_0",
+      "waist_1",
+      "waist_2",
+      "head_0",
+      "head_1"
+    ],
+    "action_names": [
+      "arm_0",
+      "arm_1",
+      "arm_2",
+      "arm_3",
+      "arm_4",
+      "arm_5",
+      "arm_6",
+      "arm_7",
+      "arm_8",
+      "arm_9",
+      "arm_10",
+      "arm_11",
+      "arm_12",
+      "arm_13",
+      "effector_0",
+      "effector_1",
+      "waist_0",
+      "waist_1",
+      "waist_2",
+      "head_0",
+      "head_1"
+    ],
+    "cameras": {
+      "cam_high": {
+        "path": "/observation/images/rs/cam_high/color",
+        "encoding": "jpeg",
+        "shape": [
+          480,
+          640,
+          3
+        ]
+      },
+      "cam_left_wrist": {
+        "path": "/observation/images/rs/cam_left_wrist/color",
+        "encoding": "jpeg",
+        "shape": [
+          480,
+          640,
+          3
+        ]
+      },
+      "cam_right_wrist": {
+        "path": "/observation/images/rs/cam_right_wrist/color",
+        "encoding": "jpeg",
+        "shape": [
+          480,
+          640,
+          3
+        ]
+      }
+    },
+    "aligned": true,
+    "alignment_basis": "shared source frame indices; physical sensor delay still requires human QC",
+    "action_semantics": "absolute_joint_position",
+    "alignment_columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "protect_changes": [
+      {
+        "path": "/action/effector/position",
+        "threshold": 0.05
+      }
+    ],
+    "task": "pick_shuimitao_yilaguan",
+    "robot_type": "zerith_h1",
+    "feature_layout": {
+      "arm": [
+        0,
+        14
+      ],
+      "effector": [
+        14,
+        16
+      ],
+      "waist": [
+        16,
+        19
+      ],
+      "head": [
+        19,
+        21
+      ]
+    },
+    "excluded_feature_groups": [
+      "base"
+    ]
+  },
+  "operators": [
+    {
+      "name": "finite"
+    },
+    {
+      "name": "image_valid"
+    },
+    {
+      "name": "time_gap",
+      "max_gap_s": 0.05
+    },
+    {
+      "name": "time_grid",
+      "fps": 30,
+      "max_error_s": 0.002
+    },
+    {
+      "name": "jump",
+      "field": "state",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "max_rate": 2.0
+    },
+    {
+      "name": "jump",
+      "field": "action",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "max_rate": 3.0
+    },
+    {
+      "name": "idle",
+      "state_rate": 0.005,
+      "action_rate": 0.005,
+      "min_duration_s": 0.5,
+      "trim_edges": false,
+      "padding_s": 0.2
+    },
+    {
+      "name": "jitter",
+      "field": "action",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "method": "local_polynomial",
+      "window": 9,
+      "polyorder": 2,
+      "residual_threshold": 0.01
+    }
+  ],
+  "min_segment_frames": 10,
+  "export": {
+    "fps": 30,
+    "timestamp_tolerance_s": 0.002
+  },
+  "routing": {
+    "max_auto_drop_fraction": 0.05,
+    "reject_drop_fraction": 0.5,
+    "review_operators": [
+      "jump"
+    ],
+    "review_dispositions": [
+      "review",
+      "skipped_large_correction"
+    ],
+    "require_independent_sensor_timestamps": false
+  }
+}

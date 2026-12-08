@@ -1,0 +1,10 @@
+{
+  "openpi-v21": {
+    "python": "../.venv/bin/python",
+    "pythonpath": "../.vendor/lerobot_v21"
+  },
+  "lingbot-v30": {
+    "python": "../.venv/bin/python",
+    "pythonpath": "../.vendor/lerobot_v30/src"
+  }
+}
