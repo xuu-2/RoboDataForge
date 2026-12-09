@@ -21,7 +21,7 @@ import numpy as np
 from PIL import Image
 from scipy.signal import savgol_filter
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 OPERATORS: dict[str, Callable] = {}
 
 
@@ -413,6 +413,12 @@ def inspect(source):
     return result
 
 
+@operator("hand_usage")
+def hand_usage(ctx, spec):
+    from hand_usage import classify
+    ctx.metrics['hand_usage'] = classify(ctx, spec)
+
+
 def process(source, config, output):
     source, output = Path(source).resolve(), Path(output).resolve()
     if output.exists():
@@ -427,8 +433,11 @@ def process(source, config, output):
     if jpeg and (len(specs) < 2 or specs[1]["name"] != "image_valid"):
         raise ValueError("JPEG inputs require image_valid immediately after finite")
     smooth_positions = [i for i, s in enumerate(specs) if s["name"] == "smooth"]
-    if smooth_positions and any(s["name"] != "smooth" for s in specs[smooth_positions[0]:]):
+    if smooth_positions and any(s["name"] not in ("smooth", "hand_usage") for s in specs[smooth_positions[0]:]):
         raise ValueError("Run detection/exclusion before smooth; smooth operators must be last")
+    hand_specs = [s for s in specs if s['name'] == 'hand_usage']
+    if len(hand_specs) > 1 or (hand_specs and specs[-1]['name'] != 'hand_usage'):
+        raise ValueError('hand_usage must occur once, last, after cleaning and smoothing')
     if any(x["name"] == "smooth" for x in specs):
         if config["mapping"]["action_semantics"] not in ("absolute_joint_position", "joint_velocity"):
             raise ValueError("Smoothing only supports explicitly declared Euclidean joint controls")
@@ -442,10 +451,17 @@ def process(source, config, output):
         grid = np.arange(len(ctx.episode.t)) / config["export"]["fps"]
         ctx.metrics["timing"]["max_nominal_grid_error_s"] = float(np.max(np.abs(ctx.episode.t - grid)))
     for spec in specs:
-        OPERATORS[spec["name"]](ctx, spec)
+        if spec['name'] != 'hand_usage':
+            OPERATORS[spec["name"]](ctx, spec)
     minimum = config.get("min_segment_frames", 2)
     if type(minimum) is not int or minimum < 2:
         raise ValueError("min_segment_frames must be integer >=2")
+    for lo, hi in ctx.spans():
+        if hi - lo < minimum:
+            ctx.valid[lo:hi] = False
+            ctx.flag('min_segment_frames', lo, hi, 'exclude_short_segment')
+    if hand_specs:
+        hand_usage(ctx, hand_specs[0])
     output.mkdir(parents=True, exist_ok=False)
     segments = []
     with h5py.File(source, "r") as raw:
@@ -478,6 +494,8 @@ def process(source, config, output):
                     segments=segments, events=ctx.events, metrics=ctx.metrics,
                     qc_status="unclassified", created_at=datetime.now(timezone.utc).isoformat())
     json_write(output / "manifest.json", manifest)
+    if hand_specs:
+        json_write(output / 'hand_usage.json', ctx.metrics['hand_usage'])
     return manifest
 
 
@@ -589,7 +607,7 @@ def export_lerobot(manifest_path, decision_path, output, repo_id, profile, *, ve
                decision_sha256=digest(decision_path), source_segments=m["segments"],
                features=features, repo_id=repo_id, purpose="integration_test" if verification_only else "training",
                training_approved=not verification_only, approval_mode=approval_mode,
-               source_timestamp_unit="relative_seconds"))
+               source_timestamp_unit="relative_seconds", hand_usage=m.get('metrics', {}).get('hand_usage')))
     if verification_only:
         (output / "NOT_APPROVED_FOR_TRAINING.txt").write_text(
             "Integration-test export only; not released for training. See the quality decision for acceptance mode.\n", encoding="utf-8")

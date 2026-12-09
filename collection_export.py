@@ -96,7 +96,7 @@ def export(selection_path, output, repo_id, profile):
     released_records(selection)
     ops.json_write(output / 'batch_export_receipt.json', dict(schema='robot-collection-export/1',
         selection_sha256=ops.digest(selection_path), profile=profile, repo_id=repo_id, fps=fps,
-        records=[dict(entry, approval_mode=r['approval_mode']) for entry, r in zip(selection['records'], records)],
+        records=[dict(entry, approval_mode=r['approval_mode'], hand_usage=r['manifest'].get('metrics', {}).get('hand_usage')) for entry, r in zip(selection['records'], records)],
         episodes=episodes, frames=sum(e['frames'] for e in episodes), features=features,
         training_approved=True))
     return verify(output)

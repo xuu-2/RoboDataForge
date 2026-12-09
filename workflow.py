@@ -181,6 +181,7 @@ class Workbench:
             routing=json.loads((self.case / 'routing.json').read_text()) if (self.case / 'routing.json').exists() else None,
             timestamp_audit=json.loads((self.case / 'timestamp_audit.json').read_text()) if (self.case / 'timestamp_audit.json').exists() else None,
             technical_qc=json.loads((self.case / 'technical_qc.json').read_text()),
+            hand_usage=self.m.get('metrics', {}).get('hand_usage'),
             frames=len(t), fps=self.m['config']['export']['fps'], times=t.tolist(), cameras=list(mapping.get('cameras', {})),
             state_values=state.tolist(), action_values=action.tolist(), names=mapping.get('action_names', []),
             events=self.m['events'], task=mapping['task'], segments=self.m['segments'],

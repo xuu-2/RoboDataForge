@@ -1,6 +1,6 @@
 # 上传 GitHub
 
-这是 v0.4.0 Alpha 源码包。发布边界与已知问题见[发布说明](docs/release-notes-v0.4.0-alpha.md)。
+当前源码工作版本为 v0.5.0 Alpha，新增[左右手分类](docs/hand-usage.md)。最初的 v0.4.0 Alpha 源码包保留不变。发布边界与已知问题见[发布说明](docs/release-notes-v0.4.0-alpha.md)。
 
 ## 首次上传
 
@@ -35,7 +35,16 @@ git config user.email "YOUR_GITHUB_EMAIL"
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest -q test_robot_data_ops.py test_workflow.py test_time_alignment.py test_batch.py
+python -m unittest -q test_robot_data_ops.py test_workflow.py test_time_alignment.py test_batch.py test_hand_usage.py
 ```
 
 完整 LeRobot 导出仍需按[端到端说明](docs/end-to-end.md)配置运行环境。
+
+## 已有仓库提交本次更新
+
+```bash
+git add .
+git diff --cached --stat
+git commit -m "Add hand usage classification operator"
+git push
+```

@@ -142,5 +142,14 @@ class BatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside'):
             batch.process_batch(self.inputs, self.config, self.inputs / 'output')
 
+    def test_hand_labels_in_batch_summary_csv_and_resume(self):
+        self.base['operators'].append(dict(name='hand_usage', mapping_evidence='synthetic mapping',
+            left=dict(arm_columns=[0]), right=dict(arm_columns=[1])))
+        self.config.write_text(json.dumps(self.base))
+        result = self.process()
+        self.assertEqual(result['hand_usage_counts'], {'unknown':2})
+        self.assertIn('hand_usage', (self.output/'records.csv').read_text(encoding='utf-8-sig'))
+        self.assertEqual(self.process()['hand_usage_counts'], {'unknown':2})
+
 
 if __name__ == '__main__': unittest.main()

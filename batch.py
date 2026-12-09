@@ -29,7 +29,7 @@ def canonical_hash(value):
 def tool_fingerprint():
     root = Path(__file__).resolve().parent
     return canonical_hash({name: ops.digest(root / name) for name in
-        ['batch.py', 'collection_export.py', 'robot_data_ops.py', 'workflow.py', 'quality_gate.py', 'time_alignment.py']})
+        ['batch.py', 'collection_export.py', 'robot_data_ops.py', 'hand_usage.py', 'workflow.py', 'quality_gate.py', 'time_alignment.py']})
 
 
 @contextmanager
@@ -119,6 +119,7 @@ def refresh(entry):
             m = ops.verify_manifest(manifest)
             if ops.digest(m['source']) != m['source_sha256']: raise ValueError('Source changed since cleaning')
             entry.update(manifest=str(manifest), retained_frames=m['retained_frames'], segments=len(m['segments']))
+            entry['hand_usage'] = m.get('metrics', {}).get('hand_usage')
             if entry['status'] in ('auto_pass', 'qc_pass'):
                 quality_gate.validate_release(manifest, entry['decision'])
         elif entry['status'] != 'rejected':
@@ -135,13 +136,15 @@ def reports(root, state):
         counts=dict(Counter(e['status'] for e in active)), duplicates=len(state.get('duplicates', [])),
         deferred=len(state.get('deferred', [])), scan_errors=len(state.get('scan_errors', [])),
         accepted_frames=sum(e.get('retained_frames', 0) for e in active if e['status'] in ('auto_pass', 'qc_pass')),
-        exports=state.get('exports', []))
+        exports=state.get('exports', []),
+        hand_usage_counts=dict(Counter((e.get('hand_usage') or {}).get('label', 'not_classified') for e in active)))
     workflow.atomic_json(root / 'summary.json', summary)
     with (root / 'records.csv').open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=['id', 'source', 'task', 'status', 'retained_frames', 'case', 'reasons'])
+        writer = csv.DictWriter(stream, fieldnames=['id', 'source', 'task', 'status', 'hand_usage', 'retained_frames', 'case', 'reasons'])
         writer.writeheader()
         for e in active:
-            writer.writerow({key: ('; '.join(e.get(key, [])) if key == 'reasons' else e.get(key, '')) for key in writer.fieldnames})
+            writer.writerow({key: ('; '.join(e.get(key, [])) if key == 'reasons' else
+                (e.get('hand_usage') or {}).get('label', 'not_classified') if key == 'hand_usage' else e.get(key, '')) for key in writer.fieldnames})
     return summary
 
 

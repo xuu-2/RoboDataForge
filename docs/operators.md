@@ -11,11 +11,12 @@
 | `idle` | `state_rate`、`action_rate`、`min_duration_s` | 状态变化率和指令变化率同时很小时标记疑似静止。默认只报告；显式启用 `trim_edges` 才裁剪原 episode 首尾。 |
 | `jitter` | `field`、`columns`、奇数 `window`、`polyorder`、`residual_threshold` | Savitzky–Golay 趋势残差检测，输出区间与残差 RMS；只标记，不删动作。 |
 | `smooth` | 明确的连续动作 `columns`、`window`、`polyorder`、`max_change` | 可选离线 Savitzky–Golay 平滑，仅支持声明的关节位置/速度控制；修正超过上限则保留原动作并报告。必须放在检测/排除之后。 |
+| `hand_usage` | 显式左右手索引、幅度/变化率/时长阈值和映射依据 | 最后对保留帧分类，只写报告；[参数及局限](hand-usage.md)。 |
 | `manual_exclude` | 原始帧区间 `ranges` 及原因 | 把人工复核的剔除意见写入新配置，重新处理并生成新的待复核版本。 |
 
 新增算子用 `@operator("name")` 注册，接收 `Context` 与配置。所有操作针对源帧坐标；区间使用 `[start, stop)`。`valid` 表示保留帧，`cut_before` 表示切段，`flag()` 记录原因和时间。模块可直接作为 Python 库调用。
 
-推荐顺序：结构/时间验证 → finite → image_valid（JPEG 输入）→ time_gap → time_grid → limits → jump → idle → jitter → manual_exclude → 可选 smooth → 输出候选 HDF5 → 人工 QC → 官方 writer 导出。阈值使用原始物理量单位，变化率按秒计算；示例数字只是展示配置语法，尚未按真实机器人标定。
+推荐顺序：结构/时间验证 → finite → image_valid（JPEG 输入）→ time_gap → time_grid → limits → jump → idle → jitter → manual_exclude → 可选 smooth → hand_usage → 输出候选 HDF5 → 人工 QC → 官方 writer 导出。阈值使用原始物理量单位，变化率按秒计算；示例数字只是展示配置语法，尚未按真实机器人标定。
 
 ### 静止、抖动、跳变的处理原则
 
